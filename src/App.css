@@ -6,7 +6,7 @@
   height: 100%;
   z-index: 0;
   animation: fade-in 0.5s;
-  transition: blur(2px) 0.5s ease;
+  transition: blur(100px) 0.5s ease;
 
 }
 

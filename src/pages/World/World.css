@@ -1,42 +1,150 @@
+.mapToggle{
+  height: 5vh;
+  width: 100vw;
+  background-color: transparent;
+  position:absolute;
+  z-index: 9;
+  vertical-align: top;
+  justify-content: center;
+  top: 0px;
+  left: 0px;
+}
 .world-page {
-  overflow-y: hidden; /* Add vertical scrollbar */
-  padding: 20px;
-  background-color: #FAFAFB;
+  overflow-y: hidden; 
+  background-color: transparent;
   display: flex;
   align-items: center;
-  min-height: 90dvh;  
   overflow-x: scroll;
-  scroll-snap-type: x mandatory;
   user-select: none;
   -webkit-user-select: none;  /* Safari / iOS */
   -moz-user-select: none;
   -ms-user-select: none;
   user-select: none;
+  white-space: nowrap;
+  width: 100vw;
+  z-index: 2;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background-image: radial-gradient(#E9E9E9, 0.8px, rgba(250,250,251,0.8) 0);
+  background-size: 10px 10px;
+  mix-blend-mode: normal;
+  transition: all 0.4s;
+  z-index: 1; 
+  position: fixed;
  }
 
  html, body
  {
-   margin: 0;
+  margin: 0;
   padding: 0;
   overflow-y: hidden;
   height: 100%;
-  position: fixed;
-  overscroll-behavior: none;
   touch-action: none;
 
   width: 100%;
   background-color: #FAFAFB;
  }
 
+ .controls{
+  padding:20px;
+  position: fixed;
+  z-index: 2;
+  line-height: 2px;
+  text-align: left;
+  display: flex;
+  vertical-align: baseline;
+  left:0;
+  bottom:0;
+ }
+
+ .controls img{
+   padding: 5px; 
+   padding-top: 11px;
+   padding-left: 0px;
+   height: 20px;
+   transition: all 0.24s;
+ }
+
+ .controls img:hover{
+  filter:invert(100%);
+  -webkit-filter:invert(100%);
+ }
+
+
+ .xlfloat{
+  color: #DEDEDE;
+  padding:20px;
+  position: fixed;
+  z-index: 2;
+  line-height: 2px;
+  text-align: left;
+  display: flex;
+  vertical-align: baseline;
+  right:0;
+  bottom:0;
+ }
+
+ .xlfloat img{
+   padding: 5px; 
+   padding-top: 11px;
+   height: 100px;
+ }
+ .controls p{
+    color: #FF006B;
+ }
+
+.world-map{
+  box-shadow: 0 0 100px rgba(255,251,255,0.2) inset;
+  height: 100dvh;
+  width: 100vw;
+  z-index: 1; 
+}
+
+.loadingScreen{
+  width:100vw;
+  height:100vh;
+  background-color: yellow;
+  position:fixed;
+  z-index: 2;
+  left:0;
+  top: 0;
+  display: flex;
+  align-content: middle;
+  vertical-align: middle;
+}
+
+.markerOuter{
+  background-color: #FAFAFB;
+  width: 8px;
+  height: 8px;
+  border-radius: 100px;
+  outline-style: solid;
+  outline-width: 2px;
+}
+
+
 .displayPane
 {
-  overflow-y: hidden; /* Add vertical scrollbar */
-  min-height: 100dvh;  
-  background-color: #FAFAFB;
+  overflow-y: hidden; 
+  overflow-x: hidden;
+  background-color: transparent;
+  color: black;
+  display: flex;
+  position: fixed;
+  left: 0px;
+  top: 0px;
+  z-index: 0;
+  
+}
+
+canvas{
+  margin: 0;
+  padding: 0;
 }
 
 a
 {
+  overflow-x: hidden;
   overflow-y: hidden; /* Add vertical scrollbar */
-
 }
+

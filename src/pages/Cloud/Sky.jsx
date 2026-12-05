@@ -1,6 +1,5 @@
 import React from "react";
 import "./Cloud.css"
-import DragPanel from "../../components/DragPanel/DragPanel";
 import kei from "../../assets/posters/kei/cloud/newbg.png"
 import { Link } from "react-router-dom";
 
@@ -14,12 +13,6 @@ export function Sky()
     }
     return(
     <>
-        <DragPanel label = "hey you →" position = {random_pos}/>
-        <DragPanel label = "this is a training exercise" position = {random_pos}/>
-        <DragPanel label = "exxtralife is a cultural institution" position = {random_pos}/>
-        <DragPanel label = "today we gather... " position = {random_pos}/>
-        <DragPanel label = "here's your formal welcome to spring" position = {random_pos}/>
-        <DragPanel label = "almost" position = {random_pos}/>
 
 
         <div className="cent-image">

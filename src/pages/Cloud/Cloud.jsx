@@ -1,6 +1,5 @@
 import React from "react";
 import "./Cloud.css"
-import DragPanel from "../../components/DragPanel/DragPanel";
 import kei from "../../assets/posters/kei/exxtrakei-screen.png"
 import { Link } from "react-router-dom";
 
@@ -14,9 +13,6 @@ export function Cloud()
     }
     return(
     <>
-        <DragPanel label = "hey → !!" position = {random_pos}/>
-        <DragPanel label = "experiment closed" position = {random_pos}/>
-        <DragPanel label = "winners shall recieve a gift" position = {random_pos}/>
 
         <div className="cent-image">
             <Link to="/">

@@ -1,5 +1,4 @@
 
-import ImagePanel from "../../components/DragPanel/ImagePanel";
 function Flashback() {
     const random_pos = () => {
         return { x: (Math.random() * window.innerWidth) - (window.innerWidth / 4), y: (Math.random() * window.innerHeight) - (window.innerHeight / 4) }
@@ -15,10 +14,6 @@ function Flashback() {
 
     return (
         <>
-            {filemanes.map( i_src => 
-                (
-                    <ImagePanel src ={i_src} position = {random_pos}/>
-                ))}
         </>
     )
 }

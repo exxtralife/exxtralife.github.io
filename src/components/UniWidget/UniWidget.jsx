@@ -40,7 +40,7 @@ export function UniWidget() {
   return (
     <Link to="/">
       <div className="uni-widget" ref={uniWidget}>
-        <img ref={widgetButton} src={logo}></img>
+        <img ref={widgetButton} id="homebutton" src={logo}></img>
       </div>
     </Link>
   );

@@ -4,7 +4,7 @@
   font-size: 2.1vw;
   display: flex;
   position: fixed;
-  z-index: 1;
+  z-index: 5;
   top: 0;
   width: 100%;
   align-items: center;
@@ -21,4 +21,9 @@
 
 .uni-widget img {
   height: 3vh;
+  transition: 0.25s;
+}
+
+#homebutton:hover ~ #homebar{
+  filter:blur(20px); 
 }
