@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom";
 import { suspend } from "suspend-react"
 import * as THREE from 'three';
-import { useState, Suspense, useCallback, useEffect } from 'react';
+import { useState, Suspense, useCallback, useEffect, createContext, useContext } from 'react';
 import { useRef } from "react";
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Bloom } from '@react-three/postprocessing'
 import { MeshReflectorMaterial, useGLTF, Environment, OrbitControls, Html, Box, Instance, useProgress} from '@react-three/drei'
 import radio_data from '../../assets/radio/radio.json'
-import testsong from '../../assets/radio/songs/drums.mp3'
-import demosong from '../../assets/radio/songs/dere.m4a'
+import bumper_data from '../../assets/radio/bumper.json'
 
 import './World.css';
 
@@ -25,6 +25,7 @@ import xlfloat from '../../assets/logos/sideways.svg'
 import { PI } from "three/tsl";
 
 const color_scheme = [0xFF006B, 0xFF006B, 0xFFFFFF];
+const PlaybackContext = createContext();
 
 function radio_path(filename){
   var basepath = '../../assets/radio/songs/' + filename + '.mp3';
@@ -37,7 +38,7 @@ function WorldMapModel({onPointerMove, onPointerEnter, onPointerLeave}){
     const { scene, materials } = useGLTF('../../../public/models/cities/london/mec.glb');
     return (
       <>
-        <primitive onPointerEnter={(e)=>onPointerEnter()} onPointerLeave={(e)=>onPointerLeave(e)} onPointerMove={(e) => onPointerMove(e)} scale={[0.2, 0.2, 0.2]} position={[0, -0.23, 0]} rotation={[0, -2.4, 0]} ref={groupRef} object={scene} /> 
+        <primitive  scale={[0.2, 0.2, 0.2]} position={[0, -0.23, 0]} rotation={[0, -2.4, 0]} ref={groupRef} object={scene} /> 
       </>
     )
 }
@@ -68,29 +69,27 @@ function SpatialCursor({position, colour, type}){
 
 
 
-function Node({position, colour, type}){
+function Node({onclick, position, colour, type}){
   var children = [];
+  const ref = useRef();
+  const hover = (event) => {
+    ref.current.material.color = new THREE.Color().setHex(0xFFAAFF);
+  };
   return(
     <>
-    <mesh position={position} rotation={[-Math.PI/2,0,0]} scale={0.2}>
-      <planeGeometry width={20} height={20}/>
+    <Box ref={ref} onPointerDown={(event)=>onclick(event)} onPointerOver={(event)=>hover(event)}position={position} scale={[0.2,0.1,0.2]}>
       <meshBasicMaterial
-          color={new THREE.Color('red')}
+          toneMapped={false}
+          color={new THREE.Color().setHex(colour)}
         />
-    </mesh>
+    </Box>
 
-    <mesh position={[position[0], position[1]+ 0.005, position[2]]} rotation={[-Math.PI/2,0,0]} scale={0.14}>
-      <planeGeometry width={20} height={20}/>
-      <meshBasicMaterial
-          color={new THREE.Color('white')}
-        />
-    </mesh>
     <pointLight
         position={position}
         color={colour}
-        intensity={5.4}
-        distance={42}
-        decay={1.5}
+        intensity={0.6}
+        distance={20}
+        decay={2.5}
       />
     </>
   )
@@ -101,15 +100,17 @@ function LoadingScreen(){
   
   return(
     <div className="loadingScreen">
-      <div className="loadingBar">{progress}</div>
+      <div className="loadingBar">{progress}%</div>
     </div>
   );
 }
 
-function WorldMap({ready, onPointerMove, onPointerEnter, onPointerLeave}){
+function WorldMap({ready,tracknumber,onPointerMove, onPointerEnter, onPointerLeave}){
   
   const [deltaPos, setDeltaPos] = useState([0,0,0]);
   const [pointerPos, setPointer] = useState([0,0,0]);
+  const [Nodes, addNode] = useState([]);
+  const [cameraFocusPoint, setCameraFocus] = useState([0,0,0]);
 
   const handle3DPointer = (e) => {
     setPointer(e.intersections[0].point);
@@ -126,16 +127,28 @@ function WorldMap({ready, onPointerMove, onPointerEnter, onPointerLeave}){
    return deg * (pi/180);
   };
 
+  var previous_camera_focus;
+  const FocusNode = (event) => {
+    previous_camera_focus = cameraFocusPoint;
+    setCameraFocus(event.intersections[0].point);
+  }
+
+  /*useFrame(() => {
+    setCameraFocus(THREE.MathUtils.lerp(previous_camera_focus, cameraFocusPoint, 0.2 * delta));
+  });*/
+
   return(
   <>
   <Suspense fallback={<LoadingScreen/>}>
   <Canvas camera={{fov: 55}}>
     <Suspense fallback={null}>
+    <Bloom mipmapBlur/>
 
-    {ready && <Track url={demosong}/>}
+    {ready && <Track/>}
+    {!ready && <StaticTower/>}
       <SpatialCursor position={pointerPos} colour={0xFF006B}/>
-      <WorldMapModel onPointerMove={handle3DPointer} onPointerEnter={enter3DPointer} onPointerLeave={exit3DPointer}/>
-      <Node position={[0,0.09,0]} color={0xFF006B}/>
+      <WorldMapModel onPointerMove={handle3DPointer}/>
+      <Node onclick={FocusNode} position={[0,0.09,0]} colour={0xFF006B}/>
       <Environment preset="city" />
       <OrbitControls minDistance={12} maxPolarAngle={degtorand(85)} target={[0,0,0]} />
 
@@ -163,12 +176,13 @@ function World() {
   const mapRef = useRef();
   const ticketRef = useRef(0);
 
-  const [cursorState, setCState] = useState('pointer');
+  const [cursorState, setCState] = useState('none');
   const CursorIn = ()=>{
-    setCState('none');
+    setCState('crosshair');
   };
 
   const CursorOut = ()=>{
+    setCState('pointer');
   };
 
   const [height, setHeight] = useState(0);
@@ -187,16 +201,29 @@ function World() {
     console.log(toggle);
   }, [height]);
     
-  const [songdata, setSongData] = useState({artist: "start radio", songname: "exxtralife.net"});
   const [MediaImage, MediaButtonControl] = useState(playbutton);
   const [isPlaying, PlayPause] = useState(false);
-  //var r_data = JSON.parse(radio_data);
+  const [track_number, setTrack] = useState(0);
+  const [tracks_played, setTracksPlayed] = useState([]);
+  const audioref = useRef();
+
+  const ForwardButton = ()=>{
+    setTracksPlayed([...tracks_played, {track_number}]);
+    console.log(tracks_played);
+    if(track_number < radio_data.length - 1){
+      setTrack(track_number + 1);
+      audioref.current.play();
+    }
+
+    else{
+      setTrack(0);
+      audioref.current.play();
+    }
+  };
 
   const MediaButton = ()=>{
     if(MediaImage == playbutton){ 
       MediaButtonControl(pausebutton)
-      console.log(radio_data);
-      setSongData(radio_data[0])
       PlayPause(true); 
     }
     if(MediaImage == pausebutton){ 
@@ -207,19 +234,20 @@ function World() {
 
   return (
     <>
-    <audio src={radio_data[3].src}/>
+    <PlaybackContext.Provider value={{track_number, ForwardButton}}>
     <div className='mapToggle' id="homebar" ref={toggleRef} onClick={resizeHeight}></div>
+    <audio ref={audioref} src="/radio/beeper/beep.wav"/>
     <div className="displayPane">
       <div className="world-map" style={{cursor: cursorState}} ref={mapRef}> 
-        <WorldMap ready={isPlaying} onPointerEnter={CursorIn} onPointerLeave={CursorOut}/>
+        <WorldMap ready={isPlaying} tracknumber={track_number}/>
       </div>
 
       <div className="controls">
         <img src={MediaImage} onClick={MediaButton}/>
-        <img src={forwardbutton} onClick={MediaButton}/>
+        <img src={forwardbutton} onClick={ForwardButton}/>
         <div className="songdata">
-          <h3>{songdata.artist}</h3>
-          <p>{songdata.songname}</p>
+          <h3>{radio_data[track_number].artist}</h3>
+          <p>{radio_data[track_number].songname}</p>
         </div>
       </div>
 
@@ -229,7 +257,7 @@ function World() {
         <img src={xlfloat}/>
       </div>
 
-      <div className="world-page" style={{height: `${height}dvh`, WebkitFilter: `blur(${100 - height}px)`, WebkitFilter: `blur(${100 - height}px)`,filter: `blur(${100 - height}px)`}} ref={ticketRef}>
+      <div className="world-page" style={{height: `${height}dvh`, height: `${height}svh`, WebkitFilter: `blur(${100 - height}px)`, WebkitFilter: `blur(${100 - height}px)`,filter: `blur(${100 - height}px)`}} ref={ticketRef}>
         <SingleTicket url1={kei}/>
         <SingleTicket url1={image1Url}/>
         <SingleTicket url1={loop}/>
@@ -237,11 +265,12 @@ function World() {
         <SingleTicket url1={lite}/>
       </div>
     </div>
+    </PlaybackContext.Provider>
     </>
   );
 }
 
-function Track({url, radius = 3, obj = new THREE.Object3D() })
+function StaticTower({radius = 3, obj = new THREE.Object3D() })
 {
   const ref = useRef();
 
@@ -250,35 +279,60 @@ function Track({url, radius = 3, obj = new THREE.Object3D() })
     var y = r * Math.sin(theta);
     return { x, y};
   };
+
+  const state = useThree();
+  var lr = 64 - 6; 
+   useFrame((state, delta, clock) => {
+    for(let i = 0; i < lr; i++){
+      var pi = Math.PI; 
+      var segment_angle = ((2 * pi)/lr);
+      var theta = i * segment_angle;
+      var calc = circle_xy(radius, theta);
+      obj.position.set(calc.x, 0, calc.y);
+      obj.scale.set(0.1 ,0.05,1);
+      obj.rotation.set(-pi/2 , 0, (2 * pi) - theta);
+      obj.updateMatrix();
+      ref.current.setMatrixAt(i, obj.matrix);
+    }
+    ref.current.instanceMatrix.needsUpdate = true;
+  });
+    return (
+      <instancedMesh position={[-5.4,1,2.9]}ref={ref} args={[null, null, lr]} scale={2}>
+        <planeGeometry width={1} height={1}/>
+        <meshBasicMaterial color={new THREE.Color(0xFF006B)}/> 
+      </instancedMesh>
+    );
+}
+
+function Track({radius = 3, obj = new THREE.Object3D() })
+{
+  const {track_number, ForwardButton} = useContext(PlaybackContext);
+
+  const ref = useRef();
+  const circle_xy = (r, theta) => {
+    var x = r * Math.cos(theta);
+    var y = r * Math.sin(theta);
+    return { x, y};
+  };
   var {gain, context, update, data, source} = suspend(
-    () => createAudio(url),
-    [url],
+    () => createAudio(radio_data[track_number].src),
+    [radio_data[track_number].src],
   );
 
+  source.onended = async ()=>{
+    await ForwardButton();
+    await context.resume();
+    console.log(context.state)
+  }
+
   useEffect(() => {
-    source.onended = (event) => {
-
-      const a_data = suspend(
-        () => createAudio(url),
-        [url],
-      );
-
-      gain = a_data.gain;
-      context = a_data.context;
-      update = a_data.update;
-      data = a_data.data;
-      source = a_data.source;
-      gain.connect(context.destination);
-      return () => gain.disconnect();
-
-    };
     gain.connect(context.destination);
     return () => gain.disconnect();
   }, [gain, context]);
   const state = useThree();
 
   var lr = data.length - 6; 
-  useFrame((state, delta, clock) => {
+   useFrame((state, delta, clock) => {
     var avg = update();
 
     state.camera.fov = 55 - ((avg/70));
@@ -324,7 +378,7 @@ function VisualiserTail({index}){
 
 async function createAudio(url){
   Window = typeof AudioContext;
-  const res = await fetch(radio_data[1].src);
+  const res = await fetch(url);
   const buffer = await res.arrayBuffer();
 
   const context = new (window.AudioContext || window.webkitAudioContext)();
@@ -347,6 +401,7 @@ async function createAudio(url){
   const data = new Uint8Array(buffer_length);
   data.avg = 0;
 
+  console.log('function called');
   const update = ()=>{
     analyser.getByteFrequencyData(data);
     return(data.avg = data.reduce(

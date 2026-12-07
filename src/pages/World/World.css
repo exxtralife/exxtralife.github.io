@@ -1,3 +1,91 @@
+
+@media (orientation: landscape) {
+
+ .controls{
+  padding:20px;
+  position: fixed;
+  z-index: 2;
+  line-height: 2px;
+  text-align: left;
+  display: flex;
+  vertical-align: baseline;
+  left:0;
+  bottom:0;
+ }
+
+ .controls img{
+   padding: 5px; 
+   padding-top: 11px;
+   padding-left: 0px;
+   height: 20px;
+   transition: all 0.24s;
+ }
+
+ .xlfloat{
+  color: #DEDEDE;
+  padding:20px;
+  position: fixed;
+  z-index: 2;
+  line-height: 2px;
+  text-align: left;
+  display: flex;
+  vertical-align: baseline;
+  right:0;
+  bottom:0;
+ }
+
+ .xlfloat img{
+   padding: 5px; 
+   padding-top: 11px;
+   height: 100px;
+ }
+}
+
+@media (orientation: portrait) {
+
+  .markerOuter{
+    display:none;
+  }
+ .controls{
+  font-size: 12px;
+  padding:20px;
+  position: fixed;
+  z-index: 2;
+  line-height: 2px;
+  text-align: left;
+  display: flex;
+  vertical-align: baseline;
+  left:0;
+  bottom:0;
+ }
+
+ .controls img{
+   padding: 5px; 
+   padding-top: 11px;
+   padding-left: 0px;
+   height: 15px;
+   transition: all 0.64s;
+ }
+
+ .xlfloat{
+  color: #DEDEDE;
+  padding:20px;
+  position: fixed;
+  z-index: 2;
+  line-height: 2px;
+  text-align: left;
+  display: flex;
+  vertical-align: baseline;
+  right:0;
+  bottom:0;
+ }
+
+ .xlfloat img{
+   padding: 5px; 
+   padding-top: 11px;
+   height: 4vh;
+ }
+}
 .mapToggle{
   height: 5vh;
   width: 100vw;
@@ -8,7 +96,9 @@
   justify-content: center;
   top: 0px;
   left: 0px;
+  transition: all 0.25s;
 }
+
 .world-page {
   overflow-y: hidden; 
   background-color: transparent;
@@ -40,55 +130,18 @@
   overflow-y: hidden;
   height: 100%;
   touch-action: none;
+  min-height: 100dvh;
 
   width: 100%;
   background-color: #FAFAFB;
  }
 
- .controls{
-  padding:20px;
-  position: fixed;
-  z-index: 2;
-  line-height: 2px;
-  text-align: left;
-  display: flex;
-  vertical-align: baseline;
-  left:0;
-  bottom:0;
- }
-
- .controls img{
-   padding: 5px; 
-   padding-top: 11px;
-   padding-left: 0px;
-   height: 20px;
-   transition: all 0.24s;
- }
-
- .controls img:hover{
+ .controls img:active{
   filter:invert(100%);
   -webkit-filter:invert(100%);
  }
 
 
- .xlfloat{
-  color: #DEDEDE;
-  padding:20px;
-  position: fixed;
-  z-index: 2;
-  line-height: 2px;
-  text-align: left;
-  display: flex;
-  vertical-align: baseline;
-  right:0;
-  bottom:0;
- }
-
- .xlfloat img{
-   padding: 5px; 
-   padding-top: 11px;
-   height: 100px;
- }
  .controls p{
     color: #FF006B;
  }
@@ -100,17 +153,35 @@
   z-index: 1; 
 }
 
+@keyframes loadsong{
+  0%{
+    filter:blur(0px);
+  }
+
+  50%{
+    filter:blur(1000px);
+  }
+
+  100%{
+    filter:blur(0px);
+  }
+}
+.world-mapanimated{
+  box-shadow: 0 0 100px rgba(255,251,255,0.2) inset;
+  height: 100dvh;
+  width: 100vw;
+  z-index: 1; 
+  animation: loadsong 0.5s;
+}
+
+
 .loadingScreen{
   width:100vw;
   height:100vh;
-  background-color: yellow;
   position:fixed;
-  z-index: 2;
+  z-index: 1;
   left:0;
   top: 0;
-  display: flex;
-  align-content: middle;
-  vertical-align: middle;
 }
 
 .markerOuter{

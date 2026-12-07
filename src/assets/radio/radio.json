@@ -1,0 +1,47 @@
+[
+  {
+    "artist":"bumper",
+    "songname":"rip chester",
+    "src":"/radio/chester-bumper.mp3"
+  },
+  {
+    "artist":"ktmelodies",
+    "songname":"will u still be dere?",
+    "src":"/radio/dere.m4a"
+  },
+  {
+    "artist":"Sleigh Bells",
+    "songname":"Riot Rhythms",
+    "src":"/radio/drums.mp3"
+  },
+  {
+    "artist":"The Neptunes",
+    "songname":"Intro",
+    "src":"/radio/01 Intro.mp3"
+  },
+  {
+    "artist":"edenplus",
+    "songname":"devkit-55",
+    "src":"/radio/devkit-55.mp3"
+  },
+  {
+    "artist":"Linkin Park",
+    "songname":"X-Ecutioner Style",
+    "src":"/radio/08 X-Ecutioner Style.mp3"
+  },
+  {
+    "artist":"proxima",
+    "songname":"HOTELROOMnosebleedsproper",
+    "src":"/radio/HOTELROOMnosebleedsproper.mp3"
+  },
+  {
+    "artist":"edenplus",
+    "songname":"terrafirma",
+    "src":"/radio/terrafirma.mp3"
+  },
+  {
+    "artist":"nuum",
+    "songname":"monster",
+    "src":"/radio/monsternuum.m4a"
+  }
+]

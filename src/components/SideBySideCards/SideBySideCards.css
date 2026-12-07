@@ -1,23 +1,49 @@
-.ticket-showcase
-{
-    background-color: transparent;
-    margin: 90px;
-    display:flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content:center;
-    justify-items: center;
-    height: 30vw;
+@media (orientation: landscape) {
+
+  .ticket-showcase
+  {
+      background-color: transparent;
+      margin: 90px;
+      display:flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content:center;
+      justify-items: center;
+      height: 30vw;
+  }
+
+  .ticket-showcase img
+  {
+      background-color: transparent;
+      float: left;
+      height: 100%;
+      padding: 0px;
+      margin: 0px;
+      filter: drop-shadow(10px 10px 20px rgba(0,0,0,0.25));
+  }
 }
 
-.ticket-showcase img
-{
-    background-color: transparent;
-    float: left;
-    height: 100%;
-    padding: 0px;
-    margin: 0px;
-    filter: drop-shadow(10px 10px 20px rgba(0,0,0,0.25));
+@media (orientation: portrait) {
+
+  .ticket-showcase
+  {
+      background-color: transparent;
+      margin: 90px;
+      display:flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content:center;
+      justify-items: center;
+      height: 50vw;
+  }
+
+  .ticket-showcase img
+  {
+      background-color: transparent;
+      float: left;
+      height: 100%;
+      padding: 0px;
+      margin: 0px;
+      filter: drop-shadow(10px 10px 20px rgba(0,0,0,0.25));
+  }
 }
-
-
