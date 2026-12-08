@@ -257,7 +257,7 @@ function World() {
         <img src={xlfloat}/>
       </div>
 
-      <div className="world-page" style={{height: `${height}dvh`, height: `${height}svh`, WebkitFilter: `blur(${100 - height}px)`, WebkitFilter: `blur(${100 - height}px)`,filter: `blur(${100 - height}px)`}} ref={ticketRef}>
+      <div className="world-page" style={{height: `${height}dvh`, WebkitFilter: `blur(${100 - height}px)`,filter: `blur(${100 - height}px)`}} ref={ticketRef}>
         <SingleTicket url1={kei}/>
         <SingleTicket url1={image1Url}/>
         <SingleTicket url1={loop}/>
