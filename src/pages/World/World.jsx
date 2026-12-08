@@ -35,7 +35,9 @@ function radio_path(filename){
 
 function WorldMapModel({onPointerMove, onPointerEnter, onPointerLeave}){
   const groupRef = useRef();
-    const { scene, materials } = useGLTF('../../../public/models/cities/london/mec.glb');
+    //const { scene, materials } = useGLTF('../../../public/models/cities/london/mec.glb');
+    const { scene, materials } = useGLTF('https://nmjscvh6o8hvqmiy.public.blob.vercel-storage.com/MirrorsEdgeCatalyst.glb');
+
     return (
       <>
         <primitive  scale={[0.2, 0.2, 0.2]} position={[0, -0.23, 0]} rotation={[0, -2.4, 0]} ref={groupRef} object={scene} /> 
