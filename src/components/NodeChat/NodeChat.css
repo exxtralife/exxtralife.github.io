@@ -1,0 +1,84 @@
+
+@media (orientation: portrait) {
+  .chatWindow{
+    bottom:0;
+    right:0;
+    width: 100dvw;
+    height: 0dvh;
+    box-shadow: 0px 0px 105px 60px rgba(255,255,255,0.9);
+  }
+
+}
+@media (orientation: landscape) {
+  .chatWindow{
+    bottom:0;
+    right:0;
+    width: 0dvh;
+    height: 100dvh;
+    box-shadow: 0px 0px 105px 60px rgba(255,255,255,0.9);
+  }
+
+}
+.chatWindow{
+  overflow-y: hidden; 
+  display: block;
+  text-align: left;
+  align-items: center;
+  overflow-x: scroll;
+  user-select: none;
+  user-select: none;
+  background-color: #FAFAFB;
+  white-space: nowrap;
+  z-index: 2;
+  background-size: 10px 10px;
+  transition: all 0.25s ease;
+  z-index: 1; 
+  position: fixed;
+  color: #FF006B;
+  outline-style: solid;
+  outline-width: 1px;
+  outline-color: white;
+  opacity: 80%;
+  font-weight:bolder;
+  font-size: 4dvh;
+  letter-spacing: -6%;
+  .title{
+    padding: 5px;
+    padding-top: 40px;
+  }
+  form{
+    padding: 5px;
+    background-color: transparent;
+    input[type=text]{
+      width: 80%;
+      background-color:white;
+      padding: 12px;
+      margin: 8px 0;
+      display: inline-block;
+      border-style: none;
+      color: black;
+      box-sizing: border-box;
+    }
+    input:focus{
+    
+      outline-style: none;
+      border-style: none;
+    }
+
+    input[type=submit]:hover{
+      background-color: #3A3A3A; 
+    }
+    input[type=submit]{
+      outline-style: none;
+      transition: all 0.2s ease;
+      border-style: none;
+      width: 20%;
+      background-color:#FF006B;
+      padding: 12px;
+      margin: 8px 0;
+      display: inline-block;
+      border-style: none;
+      box-sizing: border-box;
+    }
+  }
+ }

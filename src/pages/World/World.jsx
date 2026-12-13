@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { useState, Suspense, useCallback, useEffect, createContext, useContext } from 'react';
 import { useRef } from "react";
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Bloom } from '@react-three/postprocessing'
-import { MeshReflectorMaterial, useGLTF, Environment, OrbitControls, Html, Box, Instance, useProgress} from '@react-three/drei'
+import { EffectComposer, DepthOfField, Bloom, BrightnessContrast, Vignette } from '@react-three/postprocessing'
+import { MeshReflectorMaterial, useGLTF, Environment, OrbitControls, Html, Box, Instance, useProgress, Sky} from '@react-three/drei'
+
 import radio_data from '../../assets/radio/radio.json'
 import bumper_data from '../../assets/radio/bumper.json'
 
@@ -13,6 +14,7 @@ import './World.css';
 
 import image1Url from '../../assets/posters/anniversary/oneyear-card.png'
 import loop from "../../assets/posters/loop/ticket.png"
+import ncity from "../../assets/posters/ncity/ncity.png"
 import three from "../../assets/posters/three/three.png"
 import lite from "../../assets/posters/liteone/ticket.png"
 import kei from "../../assets/posters/kei/censored-ticket.png"
@@ -23,6 +25,7 @@ import forwardbutton from '../../assets/radio/media-buttons/forward.svg'
 import pausebutton from '../../assets/radio/media-buttons/Pause.svg'
 import xlfloat from '../../assets/logos/sideways.svg'
 import { PI } from "three/tsl";
+import NodeChat from "../../components/NodeChat/NodeChat";
 
 const color_scheme = [0xFF006B, 0xFF006B, 0xFFFFFF];
 const PlaybackContext = createContext();
@@ -33,14 +36,14 @@ function radio_path(filename){
   return basepath;
 }
 
-function WorldMapModel({onPointerMove, onPointerEnter, onPointerLeave}){
+function WorldMapModel({onPointerDown, onPointerEnter, onPointerLeave}){
   const groupRef = useRef();
     //const { scene, materials } = useGLTF('../../../public/models/cities/london/mec.glb');
     const { scene, materials } = useGLTF('https://nmjscvh6o8hvqmiy.public.blob.vercel-storage.com/mec.glb');
 
     return (
       <>
-        <primitive  scale={[0.2, 0.2, 0.2]} position={[0, -0.23, 0]} rotation={[0, -2.4, 0]} ref={groupRef} object={scene} /> 
+        <primitive  onPointerDown = {(event) => onPointerDown(event)} scale={[0.2, 0.2, 0.2]} position={[0, -0.23, 0]} rotation={[0, -2.4, 0]} ref={groupRef} object={scene} /> 
       </>
     )
 }
@@ -71,7 +74,7 @@ function SpatialCursor({position, colour, type}){
 
 
 
-function Node({onclick, position, colour, type}){
+function Node({node_id, onclick, position, colour, type}){
   var children = [];
   const ref = useRef();
   const hover = (event) => {
@@ -79,7 +82,7 @@ function Node({onclick, position, colour, type}){
   };
   return(
     <>
-    <Box ref={ref} onPointerDown={(event)=>onclick(event)} onPointerOver={(event)=>hover(event)}position={position} scale={[0.2,0.1,0.2]}>
+    <Box ref={ref} onPointerDown={(event)=>onclick(event, node_id)} onPointerOver={(event)=>hover(event)}position={position} scale={[0.2,0.1,0.2]}>
       <meshBasicMaterial
           toneMapped={false}
           color={new THREE.Color().setHex(colour)}
@@ -107,11 +110,11 @@ function LoadingScreen(){
   );
 }
 
-function WorldMap({ready,tracknumber,onPointerMove, onPointerEnter, onPointerLeave}){
+function WorldMap({OpenChat, ready,tracknumber,onPointerMove, onPointerEnter, onPointerLeave}){
   
   const [deltaPos, setDeltaPos] = useState([0,0,0]);
   const [pointerPos, setPointer] = useState([0,0,0]);
-  const [Nodes, addNode] = useState([]);
+  const [Nodes, addNode] = useState([{id: 0, position: [0, 0.09, 0]}]);
   const [cameraFocusPoint, setCameraFocus] = useState([0,0,0]);
 
   const handle3DPointer = (e) => {
@@ -130,9 +133,17 @@ function WorldMap({ready,tracknumber,onPointerMove, onPointerEnter, onPointerLea
   };
 
   var previous_camera_focus;
-  const FocusNode = (event) => {
+  const FocusNode = (event, node_id) => {
+    console.log(node_id);
     previous_camera_focus = cameraFocusPoint;
     setCameraFocus(event.intersections[0].point);
+    OpenChat();
+  }
+
+  const CreateNode = (event) => {
+    if(event.intersections.length < 1){return;}
+    var xyz = event.intersections[0].point;
+    //addNode((prev => [...prev, {id: prev.length, position: xyz}]));
   }
 
   /*useFrame(() => {
@@ -143,25 +154,26 @@ function WorldMap({ready,tracknumber,onPointerMove, onPointerEnter, onPointerLea
   <>
   <Suspense fallback={<LoadingScreen/>}>
   <Canvas camera={{fov: 55}}>
+
     <Suspense fallback={null}>
-    <Bloom mipmapBlur/>
 
     {ready && <Track/>}
     {!ready && <StaticTower/>}
       <SpatialCursor position={pointerPos} colour={0xFF006B}/>
-      <WorldMapModel onPointerMove={handle3DPointer}/>
-      <Node onclick={FocusNode} position={[0,0.09,0]} colour={0xFF006B}/>
+      <WorldMapModel onPointerDown={CreateNode} onPointerMove={handle3DPointer}/>
+      {Nodes.map((node) => (
+        <Node onclick={FocusNode} position={node.position} key={node.id.toString()} node_id={node.id} colour={0xFF006B}/>
+      ))}
       <Environment preset="city" />
-      <OrbitControls minDistance={12} maxPolarAngle={degtorand(85)} target={[0,0,0]} />
+      <OrbitControls maxDistance={27} minDistance={8} maxPolarAngle={degtorand(85)} target={[0,0,0]} />
 
-        <mesh rotation={[-Math.PI / 2, 0, 0]} scale={800} position={[0,-0.4,0]} onPointerMove={(e)=>handle3DPointer(e)}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} scale={800} position={[0,-0.235,0]} onPointerMove={(e)=>handle3DPointer(e)}>
           <planeGeometry width={400} height={40}/>
           <MeshReflectorMaterial
             color={new THREE.Color('white')}
-            resolution={1024}
+            resolution={2048}
             blur={[10,1]}
             depthScale={20.5}
-            distortion={0}
             mixContrast={1.2}
           />
         </mesh>
@@ -188,20 +200,37 @@ function World() {
   };
 
   const [height, setHeight] = useState(0);
+  const [xlHeight, setXHeight] = useState(0);
+  const xl_ref = useRef();
   var toggle = true;
+
+  const resizeXL = () => {
+    if(xlHeight == 60) {
+      setXHeight(0);
+    } 
+
+    else if (xlHeight == 0) {
+      setXHeight(60);
+    }
+  };
+
   const resizeHeight = useCallback(() => {
-    if (toggle){ 
+    if (height == 0){ 
       setHeight(100); 
-      toggle = false;
     }
 
-    else 
+    else if(height == 100) 
     {
       setHeight(0); 
-      toggle = true;
     } 
     console.log(toggle);
   }, [height]);
+
+  const [chatWidth, setChatWidth] = useState(0);
+  const OpenChat = () => {
+
+
+  };
     
   const [MediaImage, MediaButtonControl] = useState(playbutton);
   const [isPlaying, PlayPause] = useState(false);
@@ -210,21 +239,54 @@ function World() {
   const audioref = useRef();
 
   const ForwardButton = ()=>{
-    setTracksPlayed([...tracks_played, {track_number}]);
-    console.log(tracks_played);
-    if(track_number < radio_data.length - 1){
-      setTrack(track_number + 1);
-      audioref.current.play();
+
+    const check_track = (track) => {
+      if(tracks_played.length == 0){ return true; }
+      for(var i = 0; i < tracks_played.length; i++){
+        if(track == tracks_played[i].track_number) {
+          return false;
+        }
+      }
+      return true;
     }
 
-    else{
-      setTrack(0);
-      audioref.current.play();
-    }
+    const next_track = () => {
+      var next = 0;
+      do{
+
+        var song_superset = new Set([...Array(radio_data.length).keys()]);
+        var unplayed_songs = song_superset.difference(new Set(tracks_played));
+
+
+        next = Array.from(unplayed_songs)[Math.floor(Math.random() * unplayed_songs.size)];
+        
+        console.log(tracks_played.includes(next));
+        console.log(next);
+        console.log("size", unplayed_songs.size);
+        if(tracks_played.length == radio_data.length){
+          console.log('done');
+          next = Math.floor(Math.random() * radio_data.length);
+          setTracksPlayed([next]);
+          window.location.reload();
+          return next;
+        }
+      }
+      while(tracks_played.includes(next));
+
+      setTracksPlayed([...tracks_played, next]);
+      console.log(tracks_played);
+      return next;
+    };
+
+    setTrack(next_track());
+    audioref.current.play();
   };
 
   const MediaButton = ()=>{
     if(MediaImage == playbutton){ 
+      if(!tracks_played.includes(track_number)){
+        setTracksPlayed([...tracks_played, track_number]);
+      }
       MediaButtonControl(pausebutton)
       PlayPause(true); 
     }
@@ -234,6 +296,22 @@ function World() {
     }
   }
 
+  const MenuSwitch = (p) => {
+    setXHeight(0);
+    switch (p) {
+      case 0:
+        setHeight(100);
+        break;
+      case 1:
+        open("mailto:data@exxtralife.net")
+        setHeight(0);
+        break;
+      case 2:
+        setHeight(0);
+        break;
+    }
+  }; 
+
   return (
     <>
     <PlaybackContext.Provider value={{track_number, ForwardButton}}>
@@ -241,10 +319,10 @@ function World() {
     <audio ref={audioref} src="/radio/beeper/beep.wav"/>
     <div className="displayPane">
       <div className="world-map" style={{cursor: cursorState}} ref={mapRef}> 
-        <WorldMap ready={isPlaying} tracknumber={track_number}/>
+        <WorldMap OpenChat={OpenChat} ready={isPlaying} tracknumber={track_number}/>
       </div>
 
-      <div className="controls">
+      <div className="controls" style={{filter: `grayscale(${xlHeight}%)`}}>
         <img src={MediaImage} onClick={MediaButton}/>
         <img src={forwardbutton} onClick={ForwardButton}/>
         <div className="songdata">
@@ -253,18 +331,30 @@ function World() {
         </div>
       </div>
 
+      <NodeChat/>
+
       <div className="xlfloat">
         <div className="xldata">
         </div>
-        <img src={xlfloat}/>
+        <img src={xlfloat} style={{filter: `grayscale(${xlHeight}%)`}} onClick={resizeXL}/>
       </div>
 
       <div className="world-page" style={{height: `${height}dvh`, WebkitFilter: `blur(${100 - height}px)`,filter: `blur(${100 - height}px)`}} ref={ticketRef}>
+        <SingleTicket url1={ncity}/>
         <SingleTicket url1={kei}/>
         <SingleTicket url1={image1Url}/>
         <SingleTicket url1={loop}/>
         <SingleTicket url1={three}/>
         <SingleTicket url1={lite}/>
+      </div>
+      <div className="alt-menu" style={{height: `${xlHeight}dvh`}} ref={xl_ref}>
+        <ul>
+          <li onClick={()=>MenuSwitch(0)}> History</li>
+          <li onClick={()=>MenuSwitch(1)}> Radio Request </li>
+          <li onClick={()=>MenuSwitch(2)}>Downloads</li>
+        </ul>
+      </div>
+      <div className="city-chat" style={{height: `${xlHeight}dvh`}} ref={xl_ref}>
       </div>
     </div>
     </PlaybackContext.Provider>
@@ -290,6 +380,8 @@ function StaticTower({radius = 3, obj = new THREE.Object3D() })
       var segment_angle = ((2 * pi)/lr);
       var theta = i * segment_angle;
       var calc = circle_xy(radius, theta);
+
+
       obj.position.set(calc.x, 0, calc.y);
       obj.scale.set(0.1 ,0.05,1);
       obj.rotation.set(-pi/2 , 0, (2 * pi) - theta);
@@ -321,16 +413,20 @@ function Track({radius = 3, obj = new THREE.Object3D() })
     [radio_data[track_number].src],
   );
 
-  source.onended = async ()=>{
-    await ForwardButton();
-    await context.resume();
+  source.onended = ()=>{
+    ForwardButton();
+    context.resume();
     console.log(context.state)
   }
 
   useEffect(() => {
     gain.connect(context.destination);
-    return () => gain.disconnect();
-  }, [gain, context]);
+    return () => { 
+      //source.stop();
+      console.log("cleanup");
+      gain.disconnect();
+    };
+  }, [gain, context, source]);
   const state = useThree();
 
   var lr = data.length - 6; 
@@ -345,16 +441,13 @@ function Track({radius = 3, obj = new THREE.Object3D() })
       var segment_angle = ((2 * pi)/lr);
       var theta = i * segment_angle;
       var scaling_factor = (data[i]/125);
-      var rota = new THREE.Quaternion(theta, 0, 0);
       var calc = circle_xy(radius, theta);
-      //obj.position.set([calc.x, calc.y, 0]);
-     // obj.position.set([0,0,0]);
+
       obj.position.set(calc.x, 0, calc.y);
       obj.scale.set(0.1 + scaling_factor,0.05,1);
-      //obj.scale.set(1,0.1,1);
-      //theta + state.clock.elapsedTime
       const s_const = ((theta * 1) + (2 * state.clock.elapsedTime));
-      obj.rotation.set(-pi/2 , 0, (2 * pi) - theta);
+
+      obj.rotation.set(-pi/2, 0, (2 * pi) - theta);
       obj.updateMatrix();
       ref.current.setMatrixAt(i, obj.matrix);
     }

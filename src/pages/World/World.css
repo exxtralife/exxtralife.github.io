@@ -35,6 +35,7 @@
  }
 
  .xlfloat img{
+   transition: all 1s;
    padding: 5px; 
    padding-top: 11px;
    height: 100px;
@@ -87,6 +88,7 @@
  }
 }
 .mapToggle{
+  cursor:pointer;
   height: 5vh;
   width: 100vw;
   background-color: transparent;
@@ -98,6 +100,46 @@
   left: 0px;
   transition: all 0.25s;
 }
+
+.alt-menu{
+  overflow-y: hidden; 
+  display: flex;
+  align-items: center;
+  overflow-x: scroll;
+  user-select: none;
+  user-select: none;
+  background-color: #FF006B;
+  white-space: nowrap;
+  bottom:0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 2;
+  background-size: 10px 10px;
+  transition: all 0.4s;
+  z-index: 1; 
+  position: fixed;
+  color: #FAFAFB;
+  font-weight:bolder;
+  font-size: 4dvh;
+  opacity: 80%;
+  letter-spacing: -6%;
+
+  ul{
+    text-align: left;
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    line-height: 5.8dvh;
+    li{
+      padding-left: 15px;
+      transition: all 0.1s ease;
+    }
+    li:hover{
+      color: #050505;
+      cursor:pointer;
+    }
+  }
+ }
 
 .world-page {
   overflow-y: hidden; 
@@ -136,9 +178,17 @@
   background-color: #FAFAFB;
  }
 
+ .controls img:hover{
+  cursor:pointer;
+  filter:invert(100%);
+  -webkit-filter:invert(100%);
+ }
  .controls img:active{
   filter:invert(100%);
   -webkit-filter:invert(100%);
+ }
+ .xlfloat img:hover{
+  filter:grayscale(100%);
  }
 
 
