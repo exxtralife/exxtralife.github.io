@@ -35,12 +35,14 @@ function ChatMessage({message}){
   const {text, id , createdAt} = message; 
   const messageClass = id === user.username ? 'sent' : 'received';
 
+
+
   return(
     <div className={'message ' + messageClass}>
       <p> 
         {text}
       </p>
-      <div className='usrTag'> {id} </div>
+      <div className='usrTag'> {id + " :: " + createdAt.toDate()} </div>
     </div>
   )
 }
