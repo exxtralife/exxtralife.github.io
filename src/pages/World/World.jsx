@@ -78,7 +78,7 @@ function Node({node_id, onclick, position, colour, type}){
   var children = [];
   const ref = useRef();
   const hover = (event) => {
-    ref.current.material.color = new THREE.Color().setHex(0xFFAAFF);
+    ref.current.material.color = new THREE.Color().setHex(0x0F0F0F);
   };
   return(
     <>

@@ -120,7 +120,11 @@ function SignIn(){
     e.preventDefault();
     const form = e.target; 
     const formData = new FormData(form)
-    const user_data = formData.get('usr'); 
+    var user_data = formData.get('usr'); 
+    if (user_data == "admin@exxtralife"){
+      user_data = 'this-user-tried-to-be-admin';
+    }
+
     setUser({username: user_data});
     console.log('logged in as ', user_data);
   }
