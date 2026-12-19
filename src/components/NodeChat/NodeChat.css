@@ -38,11 +38,12 @@
   outline-color: white;
   opacity: 80%;
   font-weight:bolder;
-  font-size: 4dvh;
+  font-size: 2.5dvh;
   letter-spacing: -6%;
   .title{
     padding: 5px;
     padding-top: 30px;
+    padding-left: 2px;
   }
   form{
     padding: 5px;
@@ -98,7 +99,7 @@
   line-height: 0px;
 }
 .message{
-  font-size: 20px; 
+  font-size: 15px; 
   line-height: 20px;
   font-weight: lighter;
   text-wrap: wrap;
@@ -117,6 +118,8 @@
   background-color: black;
   opacity: 100%;}
 }
+
+
 .sent{
   align-items:right;
   p{

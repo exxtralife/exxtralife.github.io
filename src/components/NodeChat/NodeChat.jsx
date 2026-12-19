@@ -77,14 +77,15 @@ function ChatApp(){
         }))
       )
     });
-    return () => livemsg();
+    return () => {
+      livemsg();
+    }
   },[scrlRef]);
   const [formValue, setFormValue] = useState('');
 
   const sendMessage = async(e) => {
     if(formValue.length > 1){
       e.preventDefault();
-      scrollTo(scrlRef);
       await addDoc(collection(db,"messages"),{
         id: user.username,
         text: formValue,
@@ -93,6 +94,7 @@ function ChatApp(){
     }
 
     setFormValue('');
+    scrollTo(scrlRef);
   };
 
   return(
