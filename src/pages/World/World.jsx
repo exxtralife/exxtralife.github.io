@@ -39,7 +39,7 @@ function radio_path(filename){
 function WorldMapModel({onPointerDown, onPointerEnter, onPointerLeave}){
   const groupRef = useRef();
     //const { scene, materials } = useGLTF('../../../public/models/cities/london/mec.glb');
-    const { scene, materials } = useGLTF('https://nmjscvh6o8hvqmiy.public.blob.vercel-storage.com/mec.glb');
+    const { scene, materials } = useGLTF('https://nmjscvh6o8hvqmiy.public.blob.vercel-storage.com/londontwo-2.glb');
 
     return (
       <>
@@ -135,8 +135,8 @@ function WorldMap({OpenChat, ready,tracknumber,onPointerMove, onPointerEnter, on
   var previous_camera_focus;
   const FocusNode = (event, node_id) => {
     console.log(node_id);
-    previous_camera_focus = cameraFocusPoint;
-    setCameraFocus(event.intersections[0].point);
+    //previous_camera_focus = cameraFocusPoint;
+    //setCameraFocus(event.intersections[0].point);
     OpenChat();
   }
 
@@ -159,6 +159,7 @@ function WorldMap({OpenChat, ready,tracknumber,onPointerMove, onPointerEnter, on
 
     {ready && <Track/>}
     {!ready && <StaticTower/>}
+      <Sky/>
       <SpatialCursor position={pointerPos} colour={0xFF006B}/>
       <WorldMapModel onPointerDown={CreateNode} onPointerMove={handle3DPointer}/>
       {Nodes.map((node) => (
@@ -205,31 +206,39 @@ function World() {
   var toggle = true;
 
   const resizeXL = () => {
-    if(xlHeight == 60) {
+    if(xlHeight == 50) {
       setXHeight(0);
     } 
 
     else if (xlHeight == 0) {
-      setXHeight(60);
+      setXHeight(50);
     }
   };
 
+  const [chatWidth, setChatWidth] = useState(0);
   const resizeHeight = useCallback(() => {
     if (height == 0){ 
+      setChatWidth(0);
       setHeight(100); 
     }
 
     else if(height == 100) 
     {
+      setChatWidth(0);
       setHeight(0); 
     } 
     console.log(toggle);
   }, [height]);
 
-  const [chatWidth, setChatWidth] = useState(0);
   const OpenChat = () => {
+    
+    if(chatWidth > 0){
+      setChatWidth(0);
+    }
 
-
+    else{
+      setChatWidth(80);
+    }
   };
     
   const [MediaImage, MediaButtonControl] = useState(playbutton);
@@ -301,13 +310,16 @@ function World() {
     switch (p) {
       case 0:
         setHeight(100);
+        setChatWidth(0);
         break;
       case 1:
         open("mailto:data@exxtralife.net")
         setHeight(0);
+        setChatWidth(0);
         break;
       case 2:
         setHeight(0);
+        setChatWidth(0);
         break;
     }
   }; 
@@ -331,7 +343,7 @@ function World() {
         </div>
       </div>
 
-      <NodeChat/>
+      <NodeChat size={chatWidth}/>
 
       <div className="xlfloat">
         <div className="xldata">
@@ -414,9 +426,14 @@ function Track({radius = 3, obj = new THREE.Object3D() })
   );
 
   source.onended = ()=>{
-    ForwardButton();
-    context.resume();
-    console.log(context.state)
+    console.log(context.currentTime);
+    console.log(source.buffer.duration);
+    console.log(source.buffer.length);
+    if(context.currentTime > source.buffer.duration){
+      ForwardButton();
+      context.resume();
+      console.log(context.state)
+    }
   }
 
   useEffect(() => {

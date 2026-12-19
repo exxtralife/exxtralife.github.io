@@ -11,6 +11,7 @@ import {
 import "./App.css";
 import EscapeWillMakeMe from "./pages/escape";
 import TerminalOne from "./pages/Terminal/TerminalOne";
+import Home from "./pages/Home/Home"
 import Instructions from "./pages/Terminal/Instructions";
 import World from "./pages/World/World";
 import Cloud from "./pages/Cloud/Cloud";

@@ -1,19 +1,19 @@
 import './NodeChat.css'
 import { initializeApp } from 'firebase/app'
-import { collection } from 'firebase/firestore'
+import { addDoc, collection, getDocs, getFirestore, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore'
 import * as firebase from 'firebase/app'
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
 const firebaseConfig = {
-    apiKey: "AIzaSyD8gF2byf7ZLJPNvYcFY4sWPHZ4sWZ3X7I",
-    authDomain: "exxtralife.firebaseapp.com",
-    projectId: "exxtralife",
-    storageBucket: "exxtralife.firebasestorage.app",
-    messagingSenderId: "398073444030",
-    appId: "1:398073444030:web:af9ba7a22f9f7552d690ef"
+    apiKey: import.meta.env.VITE_API_KEY,
+    authDomain: import.meta.env.VITE_AUTH_DOMAIN,
+    projectId: import.meta.env.VITE_PROJECT_ID,
+    storageBucket: import.meta.env.VITE_STORAGE_BUCKET,
+    messagingSenderId: import.meta.env.VITE_MESSAGING_SENDER_ID,
+    appId: import.meta.env.VITE_APP_ID
 };
-
 const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
 const userContext = createContext();
 
@@ -22,7 +22,7 @@ function NodeChat({size}){
 
   return (
     <userContext.Provider value={{user, setUser}}>
-      <div className="chatWindow">
+      <div className="chatWindow" style={{height: `${size}dvh`}}>
         <div className="title">nodeChat</div>
         {user.username ? <ChatApp/> : <SignIn/>}
       </div>
@@ -32,29 +32,50 @@ function NodeChat({size}){
 
 function ChatMessage({message}){
   const {user, setUser} = useContext(userContext);
-  const {text, uid} = message; 
-  const messageClass = uid === user.username ? 'sent' : 'received';
+  const {text, id , createdAt} = message; 
+  const messageClass = id === user.username ? 'sent' : 'received';
 
   return(
-    <p className={'message ${messageClass}'}> 
-      {text}
-    </p>
+    <div className={'message ' + messageClass}>
+      <p> 
+        {text}
+      </p>
+      <div className='usrTag'> {id} </div>
+    </div>
   )
 }
 function ChatApp(){
-  const messegesRef = collection('/messages');
-  const query = messegesRef.orderBy('createdAt').limit(25);
-  //const [messages] = useCollectionData(query ,{idField: 'id'});
-  const [messages] = [];
+  const {user, setUser} = useContext(userContext);
+  const [msgs, setMsgs] = useState([]);
+
+
+  var messegesRef = null;
+
+  useEffect(() => {
+      messegesRef = query(
+        collection(db, 'messages'), 
+        orderBy("createdAt", "asc")
+      );
+    const livemsg = onSnapshot(messegesRef, (snapshot)=>{
+      setMsgs(
+        snapshot.docs.map(doc => ({
+          id:doc.id, 
+          ...doc.data()
+        }))
+      )
+    });
+    return () => livemsg();
+  },[]);
   const [formValue, setFormValue] = useState('');
 
   const sendMessage = async(e) => {
     e.preventDefault();
-    const {username} = user; 
-    await messegesRef.add({
+    await addDoc(collection(db,"messages"),{
+      id: user.username,
       text: formValue,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-    })
+      createdAt: serverTimestamp()
+    });
+    console.log(msgs);
 
     setFormValue('');
   };
@@ -62,7 +83,7 @@ function ChatApp(){
   return(
     <>
       <div className="chatContainer">
-        {messages && messages.map(msg => <ChatMessage key={msg.id} message={msg} />)}
+        {msgs.map(msg => <ChatMessage key={msg.id + msg.createdAt} message={msg} />)}
       </div>
       <form onSubmit={sendMessage}>
         <label data-domain="domain.com">
