@@ -2,7 +2,7 @@ import './NodeChat.css'
 import { initializeApp } from 'firebase/app'
 import { addDoc, collection, getDocs, getFirestore, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore'
 import * as firebase from 'firebase/app'
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 const firebaseConfig = {
     apiKey: import.meta.env.VITE_API_KEY,
@@ -35,6 +35,13 @@ function ChatMessage({message}){
   const {text, id , createdAt} = message; 
   const messageClass = id === user.username ? 'sent' : 'received';
 
+  const date_convert = (unix_timestamp) => {
+    if(unix_timestamp){
+      return new Date(unix_timestamp * 1000);
+    }
+
+    return "errrrrr";
+  };
 
 
   return(
@@ -42,16 +49,20 @@ function ChatMessage({message}){
       <p> 
         {text}
       </p>
-      <div className='usrTag'> {id + " :: " + createdAt.toDate()} </div>
+      <div className='usrTag'> {id + " :: " + date_convert(createdAt)} </div>
     </div>
   )
 }
 function ChatApp(){
   const {user, setUser} = useContext(userContext);
   const [msgs, setMsgs] = useState([]);
-
+  const scrlRef = useRef();
 
   var messegesRef = null;
+
+  const scrollTo = (ref) => {
+      ref.current.scrollIntoView({ behavior: "smooth", inline: "center" });
+  };
 
   useEffect(() => {
       messegesRef = query(
@@ -67,17 +78,19 @@ function ChatApp(){
       )
     });
     return () => livemsg();
-  },[]);
+  },[scrlRef]);
   const [formValue, setFormValue] = useState('');
 
   const sendMessage = async(e) => {
-    e.preventDefault();
-    await addDoc(collection(db,"messages"),{
-      id: user.username,
-      text: formValue,
-      createdAt: serverTimestamp()
-    });
-    console.log(msgs);
+    if(formValue.length > 1){
+      e.preventDefault();
+      scrollTo(scrlRef);
+      await addDoc(collection(db,"messages"),{
+        id: user.username,
+        text: formValue,
+        createdAt: serverTimestamp()
+      });
+    }
 
     setFormValue('');
   };
@@ -85,7 +98,8 @@ function ChatApp(){
   return(
     <>
       <div className="chatContainer">
-        {msgs.map(msg => <ChatMessage key={msg.id + msg.createdAt} message={msg} />)}
+        {msgs.map((msg, index) => <ChatMessage key={msg.id + index.toString()} message={msg} />)}
+        <div ref={scrlRef}></div>
       </div>
       <form onSubmit={sendMessage}>
         <label data-domain="domain.com">

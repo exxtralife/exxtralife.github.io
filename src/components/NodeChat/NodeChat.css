@@ -102,10 +102,11 @@
   line-height: 20px;
   font-weight: lighter;
   text-wrap: wrap;
-  display: flex;
-  align-items:left;
-  flex-direction:column;
   padding-bottom: 10px;
+  p{
+
+    display: inline-flex;
+  }
 
   p{
   padding: 6px;
