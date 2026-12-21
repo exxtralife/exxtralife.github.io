@@ -5,7 +5,7 @@ import { useState, Suspense, useCallback, useEffect, createContext, useContext }
 import { useRef } from "react";
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { EffectComposer, DepthOfField, Bloom, BrightnessContrast, Vignette } from '@react-three/postprocessing'
-import { MeshReflectorMaterial, useGLTF, Environment, OrbitControls, Html, Box, Instance, useProgress, Sky} from '@react-three/drei'
+import { MeshReflectorMaterial, useGLTF, Environment, OrbitControls, Html, Box, Instance, useProgress, Sky, Preload, Loader} from '@react-three/drei'
 
 import radio_data from '../../assets/radio/radio.json'
 import bumper_data from '../../assets/radio/bumper.json'
@@ -77,21 +77,26 @@ function SpatialCursor({position, colour, type}){
 function Node({node_id, onclick, position, colour, type}){
   var children = [];
   const ref = useRef();
+  const [nodeColor, setColor] = useState(new THREE.Color().setHex(colour));
+
+  const r_hover = (event) => {
+    setColor( new THREE.Color().setHex(0xFF006B));
+  };
   const hover = (event) => {
-    ref.current.material.color = new THREE.Color().setHex(0x0F0F0F);
+    setColor( new THREE.Color().setHex(0x4F4F4F));
   };
   return(
     <>
-    <Box ref={ref} onPointerDown={(event)=>onclick(event, node_id)} onPointerOver={(event)=>hover(event)}position={position} scale={[0.2,0.1,0.2]}>
+    <Box ref={ref} onPointerDown={(event)=>{onclick(event, node_id); hover(event)}} onPointerLeave={(event=>r_hover(event))} onPointerEnter={(event)=>hover(event)} position={position} scale={[0.2,0.1,0.2]}>
       <meshBasicMaterial
           toneMapped={false}
-          color={new THREE.Color().setHex(colour)}
+          color={nodeColor}
         />
     </Box>
 
     <pointLight
         position={position}
-        color={colour}
+        color={nodeColor}
         intensity={0.6}
         distance={20}
         decay={2.5}
@@ -104,9 +109,9 @@ function LoadingScreen(){
   const { active, progress, errors, item, loaded, total } = useProgress();
   
   return(
-    <div className="loadingScreen">
-      <div className="loadingBar">{progress}%</div>
-    </div>
+    <Html>
+      <h1>exxtralife</h1>
+    </Html>
   );
 }
 
@@ -152,11 +157,10 @@ function WorldMap({OpenChat, ready,tracknumber,onPointerMove, onPointerEnter, on
 
   return(
   <>
-  <Suspense fallback={<LoadingScreen/>}>
   <Canvas camera={{fov: 55}}>
 
     <Suspense fallback={null}>
-
+    <Preload all />
     {ready && <Track/>}
     {!ready && <StaticTower/>}
       <Sky/>
@@ -180,7 +184,7 @@ function WorldMap({OpenChat, ready,tracknumber,onPointerMove, onPointerEnter, on
         </mesh>
     </Suspense>
   </Canvas>
-  </Suspense>
+  <Loader/>
   </>
   )
 }
@@ -208,10 +212,14 @@ function World() {
   const resizeXL = () => {
     if(xlHeight == 50) {
       setXHeight(0);
+      setHeight(0);
+      setChatWidth(0);
     } 
 
     else if (xlHeight == 0) {
       setXHeight(50);
+      setChatWidth(0);
+      setHeight(0);
     }
   };
 
@@ -220,11 +228,13 @@ function World() {
     if (height == 0){ 
       setChatWidth(0);
       setHeight(100); 
+      setXHeight(0);
     }
 
     else if(height == 100) 
     {
       setChatWidth(0);
+      setXHeight(0);
       setHeight(0); 
     } 
     console.log(toggle);
@@ -234,10 +244,14 @@ function World() {
     
     if(chatWidth > 0){
       setChatWidth(0);
+      setXHeight(0);
+      setHeight(0);
     }
 
     else{
       setChatWidth(80);
+      setXHeight(0);
+      setHeight(0);
     }
   };
     

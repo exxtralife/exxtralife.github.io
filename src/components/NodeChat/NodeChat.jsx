@@ -77,6 +77,8 @@ function ChatApp(){
         }))
       )
     });
+
+    scrollTo(scrlRef);
     return () => {
       livemsg();
     }
@@ -125,8 +127,13 @@ function SignIn(){
       user_data = 'this-user-tried-to-be-admin';
     }
 
-    setUser({username: user_data});
-    console.log('logged in as ', user_data);
+    const username_sanity = (usrname) => { 
+      return usrname.replaceAll(' ','-');
+      
+    };
+
+    setUser({username: username_sanity(user_data)});
+    console.log('logged in as ', username_sanity(user_data));
   }
 
   return(

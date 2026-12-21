@@ -122,6 +122,7 @@
   font-weight:bolder;
   font-size: 4dvh;
   opacity: 80%;
+  backdrop-filter: blur(20px);
   letter-spacing: -6%;
 
   ul{
@@ -226,6 +227,7 @@
 
 
 .loadingScreen{
+  background-color: black;
   width:100vw;
   height:100vh;
   position:fixed;
