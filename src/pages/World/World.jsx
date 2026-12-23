@@ -184,7 +184,25 @@ function WorldMap({OpenChat, ready,tracknumber,onPointerMove, onPointerEnter, on
         </mesh>
     </Suspense>
   </Canvas>
-  <Loader/>
+  <Loader  
+    dataInterpolation={(p) => `initializing ${p.toFixed(0)}%`}
+    barStyles={{
+      background:'#FF006B',
+      height: 3,
+      transition: 'all 1s'
+    }}
+    containerStyles={{
+      background: '#FAFAFB'
+    }}
+    innerStyles={{
+      background: '#FAFAFB'
+    }}
+    dataStyles={{
+      color: '#ff006b',
+      background: '#FAFAFB',
+    }}
+    initialState={(active) => active}
+    />
   </>
   )
 }
