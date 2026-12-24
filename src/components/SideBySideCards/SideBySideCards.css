@@ -15,6 +15,7 @@
   .ticket-showcase img
   {
       background-color: transparent;
+      cursor: pointer;
       float: left;
       height: 100%;
       padding: 0px;

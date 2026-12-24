@@ -142,7 +142,11 @@
   }
  }
 
+.node-tag::selection{
+  color: #020201;
+}
 .world-page {
+  cursor: crosshair;
   overflow-y: hidden; 
   background-color: transparent;
   display: flex;

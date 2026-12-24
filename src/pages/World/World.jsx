@@ -29,6 +29,7 @@ import NodeChat from "../../components/NodeChat/NodeChat";
 
 const color_scheme = [0xFF006B, 0xFF006B, 0xFFFFFF];
 const PlaybackContext = createContext();
+const cursorContext = createContext();
 
 function radio_path(filename){
   var basepath = '../../assets/radio/songs/' + filename + '.mp3';
@@ -53,8 +54,6 @@ function SpatialCursor({position, colour, type}){
     <>
     <Html 
       //transform
-      //sprite
-      //occlude={true}
       //rotation={[Math.PI / 2, 0, 0]}
       center={true}
       position={position}>
@@ -74,19 +73,32 @@ function SpatialCursor({position, colour, type}){
 
 
 
-function Node({node_id, onclick, position, colour, type}){
+function Node({node_id, onclick, position, colour, title}){
   var children = [];
   const ref = useRef();
   const [nodeColor, setColor] = useState(new THREE.Color().setHex(colour));
+  const {cursorState, setCState} = useContext(cursorContext);
 
   const r_hover = (event) => {
     setColor( new THREE.Color().setHex(0xFF006B));
+    setCState('default');
   };
   const hover = (event) => {
     setColor( new THREE.Color().setHex(0x4F4F4F));
+    setCState('pointer');
   };
   return(
     <>
+    <Html
+      transform
+      rotation={[-Math.PI / 2, 0, 0]}
+      scale={[0.3,0.3,0.3]}
+      position={[0.6 + position[0], position[1], position[2]]}
+    >  
+      <div className="node-tag" style={{width: '100px',  margin:'0px' , padding:'0px', letterSpacing: '-0.05em', textAlign:"left"}}>
+        {title}
+      </div>
+    </Html>
     <Box ref={ref} onPointerDown={(event)=>{onclick(event, node_id); hover(event)}} onPointerLeave={(event=>r_hover(event))} onPointerEnter={(event)=>hover(event)} position={position} scale={[0.2,0.1,0.2]}>
       <meshBasicMaterial
           toneMapped={false}
@@ -119,7 +131,7 @@ function WorldMap({OpenChat, ready,tracknumber,onPointerMove, onPointerEnter, on
   
   const [deltaPos, setDeltaPos] = useState([0,0,0]);
   const [pointerPos, setPointer] = useState([0,0,0]);
-  const [Nodes, addNode] = useState([{id: 0, position: [0, 0.09, 0]}]);
+  const [Nodes, addNode] = useState([{id: 0, position: [0.1, 0.09, -0.5]}]);
   const [cameraFocusPoint, setCameraFocus] = useState([0,0,0]);
 
   const handle3DPointer = (e) => {
@@ -164,10 +176,9 @@ function WorldMap({OpenChat, ready,tracknumber,onPointerMove, onPointerEnter, on
     {ready && <Track/>}
     {!ready && <StaticTower/>}
       <Sky/>
-      <SpatialCursor position={pointerPos} colour={0xFF006B}/>
       <WorldMapModel onPointerDown={CreateNode} onPointerMove={handle3DPointer}/>
       {Nodes.map((node) => (
-        <Node onclick={FocusNode} position={node.position} key={node.id.toString()} node_id={node.id} colour={0xFF006B}/>
+        <Node onclick={FocusNode} title='general' position={node.position} key={node.id.toString()} node_id={node.id} colour={0xFF006B}/>
       ))}
       <Environment preset="city" />
       <OrbitControls maxDistance={27} minDistance={8} maxPolarAngle={degtorand(85)} target={[0,0,0]} />
@@ -213,7 +224,7 @@ function World() {
   const mapRef = useRef();
   const ticketRef = useRef(0);
 
-  const [cursorState, setCState] = useState('none');
+  const [cursorState, setCState] = useState('default');
   const CursorIn = ()=>{
     setCState('crosshair');
   };
@@ -358,6 +369,7 @@ function World() {
 
   return (
     <>
+    <cursorContext.Provider value={{cursorState, setCState}}>
     <PlaybackContext.Provider value={{track_number, ForwardButton}}>
     <div className='mapToggle' id="homebar" ref={toggleRef} onClick={resizeHeight}></div>
     <audio ref={audioref} src="/radio/beeper/beep.wav"/>
@@ -384,7 +396,7 @@ function World() {
       </div>
 
       <div className="world-page" style={{height: `${height}dvh`, WebkitFilter: `blur(${100 - height}px)`,filter: `blur(${100 - height}px)`}} ref={ticketRef}>
-        <SingleTicket url1={ncity}/>
+        <SingleTicket onClick={()=>{open('https://ra.co/events/2607010')}} url1={ncity}/>
         <SingleTicket url1={kei}/>
         <SingleTicket url1={image1Url}/>
         <SingleTicket url1={loop}/>
@@ -402,6 +414,7 @@ function World() {
       </div>
     </div>
     </PlaybackContext.Provider>
+    </cursorContext.Provider>
     </>
   );
 }
