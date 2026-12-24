@@ -125,6 +125,7 @@
   line-height: 0px;
 }
 .message{
+  text-align: left;
   font-size: 15px; 
   line-height: 20px;
   font-weight: lighter;
@@ -145,7 +146,9 @@
   opacity: 100%;}
 }
 
-
+.announcement:hover{
+  cursor: pointer;
+}
 .sent{
   align-items:right;
   p{
@@ -153,4 +156,14 @@
   color: #FAFAFB;
   opacity: 100%;
   }
+}
+.chat-context-tag{
+  font-weight: lighter;
+  font-size: 9px;
+  text-align: left;
+  color: grey;
+  padding-top: 6px;
+}
+.message::selection{
+  color: white;
 }

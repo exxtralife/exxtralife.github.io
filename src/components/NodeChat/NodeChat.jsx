@@ -103,7 +103,9 @@ function ChatApp(){
   return(
     <>
       <div className="chatContainer">
+        <div className="chat-context-tag">{'oldest-message'}</div>
         {msgs.map((msg, index) => <ChatMessage key={msg.id + index.toString()} message={msg} />)}
+        <div className="chat-context-tag">{'up-to-date'}</div>
         <div ref={scrlRef}></div>
       </div>
       <form onSubmit={sendMessage}>
@@ -140,7 +142,7 @@ function SignIn(){
   return(
     <>
       <div className="chatContainer">
-       <div className="message sent" onClick={() => {open('https://ra.co/events/2607010')}}>
+       <div className="message sent announcement" onClick={() => {open('https://ra.co/events/2607010')}}>
           <p>
           {'[announcement] → exxtralife&city january 8th !! tickets on RA (click to buy tickets)'}
           </p>
