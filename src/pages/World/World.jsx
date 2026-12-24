@@ -5,7 +5,7 @@ import { useState, Suspense, useCallback, useEffect, createContext, useContext }
 import { useRef } from "react";
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { EffectComposer, DepthOfField, Bloom, BrightnessContrast, Vignette } from '@react-three/postprocessing'
-import { MeshReflectorMaterial, useGLTF, Environment, OrbitControls, Html, Box, Instance, useProgress, Sky, Preload, Loader} from '@react-three/drei'
+import { MeshReflectorMaterial, useGLTF, Environment, OrbitControls, Html, Box, Instance, useProgress, Sky, Preload, Loader, QuadraticBezierLine} from '@react-three/drei'
 
 import radio_data from '../../assets/radio/radio.json'
 import bumper_data from '../../assets/radio/bumper.json'
@@ -27,7 +27,7 @@ import xlfloat from '../../assets/logos/sideways.svg'
 import { PI } from "three/tsl";
 import NodeChat from "../../components/NodeChat/NodeChat";
 
-const color_scheme = [0xFF006B, 0xFF006B, 0xFFFFFF];
+const color_scheme = [0xFF006B, 0xFFFFC0, 0xFFFFFF];
 const PlaybackContext = createContext();
 const cursorContext = createContext();
 
@@ -95,7 +95,7 @@ function Node({node_id, onclick, position, colour, title}){
       scale={[0.3,0.3,0.3]}
       position={[0.6 + position[0], position[1], position[2]]}
     >  
-      <div className="node-tag" style={{width: '100px',  margin:'0px' , padding:'0px', letterSpacing: '-0.05em', textAlign:"left"}}>
+      <div className="node-tag" style={{color:'#030305', width: '100px',  margin:'0px' , padding:'0px', letterSpacing: '-0.05em', textAlign:"left"}}>
         {title}
       </div>
     </Html>
@@ -131,7 +131,7 @@ function WorldMap({OpenChat, ready,tracknumber,onPointerMove, onPointerEnter, on
   
   const [deltaPos, setDeltaPos] = useState([0,0,0]);
   const [pointerPos, setPointer] = useState([0,0,0]);
-  const [Nodes, addNode] = useState([{id: 0, position: [0.1, 0.09, -0.5]}]);
+  const [Nodes, addNode] = useState([{title:'general', id: 0, color:color_scheme[2], position: [0.1, 0.09, -0.5]}]);
   const [cameraFocusPoint, setCameraFocus] = useState([0,0,0]);
 
   const handle3DPointer = (e) => {
@@ -178,7 +178,7 @@ function WorldMap({OpenChat, ready,tracknumber,onPointerMove, onPointerEnter, on
       <Sky/>
       <WorldMapModel onPointerDown={CreateNode} onPointerMove={handle3DPointer}/>
       {Nodes.map((node) => (
-        <Node onclick={FocusNode} title='general' position={node.position} key={node.id.toString()} node_id={node.id} colour={0xFF006B}/>
+        <Node onclick={FocusNode} title={node.title} position={node.position} key={node.id.toString()} node_id={node.id} colour={0xFF006B}/>
       ))}
       <Environment preset="city" />
       <OrbitControls maxDistance={27} minDistance={8} maxPolarAngle={degtorand(85)} target={[0,0,0]} />
@@ -188,9 +188,9 @@ function WorldMap({OpenChat, ready,tracknumber,onPointerMove, onPointerEnter, on
           <MeshReflectorMaterial
             color={new THREE.Color('white')}
             resolution={2048}
-            blur={[10,1]}
+            blur={[10,100]}
             depthScale={20.5}
-            mixContrast={1.2}
+            mixContrast={1.5}
           />
         </mesh>
     </Suspense>
@@ -387,7 +387,7 @@ function World() {
         </div>
       </div>
 
-      <NodeChat size={chatWidth}/>
+      <NodeChat setHeight={setChatWidth} size={chatWidth}/>
 
       <div className="xlfloat">
         <div className="xldata">
@@ -400,7 +400,7 @@ function World() {
         <SingleTicket url1={kei}/>
         <SingleTicket url1={image1Url}/>
         <SingleTicket url1={loop}/>
-        <SingleTicket url1={three}/>
+        <SingleTicket url1={three} onClick={()=>{open('/old/')}}/>
         <SingleTicket url1={lite}/>
       </div>
       <div className="alt-menu" style={{height: `${xlHeight}dvh`}} ref={xl_ref}>
@@ -507,9 +507,9 @@ function Track({radius = 3, obj = new THREE.Object3D() })
 
       obj.position.set(calc.x, 0, calc.y);
       obj.scale.set(0.1 + scaling_factor,0.05,1);
-      const s_const = ((theta * 1) + (2 * state.clock.elapsedTime));
+      const s_const = ((theta * 0.2) + (2 * state.clock.elapsedTime));
 
-      obj.rotation.set(-pi/2, 0, (2 * pi) - theta);
+      obj.rotation.set(-pi/2 + 0, 0, (2 * pi) - theta );
       obj.updateMatrix();
       ref.current.setMatrixAt(i, obj.matrix);
     }

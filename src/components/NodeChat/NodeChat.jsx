@@ -17,12 +17,13 @@ const db = getFirestore(app);
 
 const userContext = createContext();
 
-function NodeChat({size}){
+function NodeChat({size, setHeight}){
   const [user, setUser] = useState({username: null, user_id: null});
 
   return (
     <userContext.Provider value={{user, setUser}}>
       <div className="chatWindow" style={{height: `${size}dvh`}}>
+        <div className="closeChat" onClick={()=>{setHeight(0)}}>{' close chat'}</div>
         <div className="title">nodeChat</div>
         {user.username ? <ChatApp/> : <SignIn/>}
       </div>
@@ -138,9 +139,16 @@ function SignIn(){
 
   return(
     <>
+      <div className="chatContainer">
+       <div className="message sent" onClick={() => {open('https://ra.co/events/2607010')}}>
+          <p>
+          {'[announcement] → exxtralife&city january 8th !! tickets on RA (click to buy tickets)'}
+          </p>
+        </div>
+      </div>
       <form onSubmit={handleSignIn}>
         <label data-domain="domain.com">
-        <input name="usr" type="text" placeholder="usr" />
+        <input name="usr" type="text" placeholder="[identify yourself] → enter your username" />
         </label>
         <input type="submit" value="go"/>
       </form>

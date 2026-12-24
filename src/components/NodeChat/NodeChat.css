@@ -43,8 +43,31 @@
   letter-spacing: -6%;
   .title{
     padding: 5px;
-    padding-top: 30px;
     padding-left: 2px;
+  }
+
+  .closeChat{
+    width: 12px;
+    height: 12px;
+    outline-style: none;
+    font-weight: lighter;
+    padding-left: 5px;
+    padding-top: 3px;
+    box-sizing: border-box;
+    border-style: none;
+    background-color: #FF006B;
+    transition: all 0.25s;
+    font-size: 0px;
+
+  }
+  .closeChat:hover{
+    font-size: 12px;
+    color: white;
+    width: 70px;
+    height: 25px;
+    cursor:pointer;
+    background-color: #010103;
+
   }
   form{
     padding: 5px;
