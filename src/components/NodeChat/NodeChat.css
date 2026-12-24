@@ -164,6 +164,7 @@
   color: grey;
   padding-top: 6px;
 }
-.message::selection{
-  color: white;
+.message p::selection{
+  background-color: white;
+  color: black;
 }
