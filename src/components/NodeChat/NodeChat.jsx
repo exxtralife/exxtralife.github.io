@@ -38,7 +38,11 @@ function ChatMessage({message}){
 
   const date_convert = (unix_timestamp) => {
     if(unix_timestamp){
-      return new Date(unix_timestamp * 1000);
+      var date = new Date(unix_timestamp * 1000);
+      var [day, month, year, hours, minutes, seconds] = 
+        [date.getDay(), date.getMonth(), date.getFullYear(), date.getHours(), date.getMinutes(), date.getSeconds()]
+      var days = ["Mon", "Tue", "Wed", "Thurs", "Fri", "Sat", "Sun"];
+      return (days[day]+ '-' + month + '-' + year + '  ' + hours + ':' + minutes + ':' + seconds);
     }
 
     return "errrrrr";
@@ -103,9 +107,9 @@ function ChatApp(){
   return(
     <>
       <div className="chatContainer">
-        <div className="chat-context-tag">{'oldest-message'}</div>
+        <div className="chat-context-tag">{'[oldest-message]'}</div>
         {msgs.map((msg, index) => <ChatMessage key={msg.id + index.toString()} message={msg} />)}
-        <div className="chat-context-tag">{'up-to-date'}</div>
+        <div className="chat-context-tag">{'[up-to-date]'}</div>
         <div ref={scrlRef}></div>
       </div>
       <form onSubmit={sendMessage}>

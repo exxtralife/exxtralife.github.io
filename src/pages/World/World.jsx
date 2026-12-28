@@ -131,7 +131,7 @@ function WorldMap({OpenChat, ready,tracknumber,onPointerMove, onPointerEnter, on
   
   const [deltaPos, setDeltaPos] = useState([0,0,0]);
   const [pointerPos, setPointer] = useState([0,0,0]);
-  const [Nodes, addNode] = useState([{title:'general', id: 0, color:color_scheme[2], position: [0.1, 0.09, -0.5]}]);
+  const [Nodes, addNode] = useState([{title:'exxtralife:general', id: 0, color:color_scheme[2], position: [0.1, 0.09, -0.5]}]);
   const [cameraFocusPoint, setCameraFocus] = useState([0,0,0]);
 
   const handle3DPointer = (e) => {
